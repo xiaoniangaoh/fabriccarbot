@@ -1,7 +1,9 @@
 # FabricCarbot
 
 Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDReforged 的 BotKikai：
-支持**中文别名**、**登记坐标/维度/朝向**、**按别名一键召唤** Carpet 假人。
+支持**中文别名**、**登记坐标/维度/朝向**、**按别名一键召唤**、**折叠列表管理**、**生成后脚本**与**删除二次确认**。
+
+当前版本：**1.1.0**（下载：[GitHub Release 26.3-1.1.0](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-1.1.0)）
 
 ## 依赖
 
@@ -18,29 +20,89 @@ Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDR
 1. 安装 [Fabric Loader 0.20.1](https://fabricmc.net/use/) 与 Minecraft 26.3。
 2. 放入 `fabric-carpet-26.3+v261008.jar`（[Modrinth](https://modrinth.com/mod/carpet)）。
 3. 放入 `fabric-api-0.167.0+26.3.jar`。
-4. 放入本模组构建产物：`build/libs/fabriccarbot-1.0.0.jar`。
+4. 放入本模组 jar（[下载 fabriccarbot-1.1.0.jar](https://github.com/xiaoniangaoh/fabriccarbot/releases/download/26.3-1.1.0/fabriccarbot-1.1.0.jar)）。
 5. 启动服务端/单人游戏即可。
 
-## 命令
-
-所有命令需要 2 级（OP）权限：
+## 命令一览
 
 | 命令 | 作用 |
 |------|------|
-| `/carbot add <botName> <中文别名>` | 在当前位置、维度、朝向登记假人 |
-| `/carbot spawn <别名>` | 按别名在登记位置召唤 Carpet 假人（内部调用 `/player <name> spawn at x y z facing yaw pitch in <dim>`） |
-| `/carbot kill <别名>` | 移除该假人 |
-| `/carbot list` | 列出所有登记记录 |
-| `/carbot remove <别名>` | 删除登记记录（不移除已召唤的假人） |
+| `/carbot add <botName> <别名>` | 在当前位置、维度、朝向登记假人（别名可中文） |
+| `/carbot spawn <别名>` | 按别名在登记位置召唤整组 Carpet 假人 |
+| `/carbot kill <别名>` | 召回（杀死）该组假人 |
+| `/carbot list` | 折叠列出所有登记，按别名分组并带按钮 |
+| `/carbot list expand <别名>` | 展开该别名下的假人详情（含运行脚本按钮） |
+| `/carbot remove <别名>` | 删除该别名下的登记（需二次确认） |
+| `/carbot remove-bot <name>` | 按假人名删除登记（需二次确认） |
+| `/carbot confirm` | **确认删除**（配合上面的删除命令） |
+| `/carbot cancel` | **取消**待确认的删除操作 |
+| `/carbot script add <别名> <命令>[;<命令>...]` | 添加生成后脚本，`{name}` 会替换为假人名 |
+| `/carbot script list <别名>` | 查看脚本（带运行/删除按钮） |
+| `/carbot script remove <别名> <索引>` | 删除指定脚本（索引从 0 开始） |
+| `/carbot script clear <别名>` | 清空该别名下所有脚本 |
+| `/carbot script run <假人名>` | 立即运行单个假人的脚本 |
+| `/carbot script run-all <别名>` | 依次运行整组所有在线假人的脚本（只反馈一次） |
+| `/carbot perm <命令> <等级>` | 动态设置子命令权限等级 |
 
-### 示例
+## 功能说明
+
+### 1. 折叠列表与交互按钮
+
+`/carbot list` 按别名分组显示，每组带可点击按钮：
+
+```
+1. 小明 (3 个, 2 在线)   [召唤][召回]   [展开]      [移除]
+```
+
+- `[召唤]`：召唤该组假人
+- `[召回]`：杀死该组假人
+- `[展开]`：查看组内假人详情与脚本
+- `[移除]`：删除该组登记（需二次确认）
+
+### 2. 生成后脚本（手动运行）
+
+为假人登记一组命令，召唤后用按钮或命令手动执行（避免自动执行受召唤时机影响）：
+
+```
+/carbot script add 小明 /player {name} use once;/player {name} use interval 1
+/carbot spawn 小明
+/carbot list expand 小明      # 点其中的 [▶运行脚本]
+```
+
+- `{name}` 自动替换为实际假人名。
+- 同别名多个假人时，**整组只显示一个** `[▶运行脚本]` 按钮，点击后依次对所有在线假人执行脚本，离线假人跳过，最后只反馈一次。
+
+### 3. 删除二次确认
+
+```
+/carbot remove 小明       # 第一次：提示确认，不实际删除
+/carbot confirm           # 确认删除
+/carbot cancel            # 取消
+```
+
+- 待确认操作 **120 秒后自动取消**。
+- 提示信息中也会给出 `[确认删除]` 与 `[取消]` 可点击按钮。
+
+### 4. 动态权限
+
+```
+/carbot perm spawn ADMINS
+```
+
+可用等级：`ALL` / `MODERATORS` / `GAMEMASTERS` / `ADMINS` / `OWNERS`，默认大部分子命令为 `GAMEMASTERS`（OP 2 级），`perm` 为 `ADMINS`。
+
+## 示例
 
 ```
 /carbot add Steve 小明
+/carbot script add 小明 /player {name} use once
 /carbot spawn 小明
-/carbot kill 小明
 /carbot list
+/carbot list expand 小明
+/carbot script run-all 小明
+/carbot kill 小明
 /carbot remove 小明
+/carbot confirm
 ```
 
 ## 数据持久化
@@ -53,14 +115,10 @@ Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDR
 gradle build
 ```
 
-产物位于 `build/libs/fabriccarbot-1.0.0.jar`。
+产物位于 `build/libs/fabriccarbot-1.1.0.jar`。
 
 ## 实现说明
 
 - 作为 Carpet 扩展（`CarpetExtension`）注册，命令通过 `CarpetServer.manageExtension` 挂载。
-- 假人实体由 Carpet 的 `/player <name> spawn at x y z yaw pitch in <dim>` 原生能力创建，本模组只负责别名映射与坐标记忆。
+- 假人实体由 Carpet 的 `/player <name> spawn at x y z yaw pitch in <dim>` 原生能力创建，本模组只负责别名映射、坐标记忆与脚本管理。
 - 别名不区分大小写（英文部分），中文别名原样匹配。
-=======
-# fabriccarbot
-Fabric 26.3 Carpet bot management mod with Chinese aliases and coordinate registration - alternative to BotKikai for Fabric
->>>>>>> 27c0fe51a370817b4b3d2368daa45f453687bd1f
