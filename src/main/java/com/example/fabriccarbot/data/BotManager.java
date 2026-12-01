@@ -106,11 +106,42 @@ public class BotManager {
         return new ArrayList<>(botsByName.values());
     }
 
+    // 新增：按别名分组获取所有记录，用于折叠显示
+    public Map<String, List<BotRecord>> getBotsGroupedByAlias() {
+        Map<String, List<BotRecord>> grouped = new LinkedHashMap<>();
+        for (Map.Entry<String, List<BotRecord>> entry : botsByAlias.entrySet()) {
+            grouped.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+        }
+        return grouped;
+    }
+
+    // 新增：更新假人的后置命令
+    public void updatePostSpawnCommands(String botName, List<String> commands) {
+        BotRecord record = botsByName.get(botName);
+        if (record != null) {
+            record.postSpawnCommands = commands != null ? commands : List.of();
+            save();
+        }
+    }
+
+    // 新增：获取假人的后置命令
+    public List<String> getPostSpawnCommands(String botName) {
+        BotRecord record = botsByName.get(botName);
+        return record != null ? record.getPostSpawnCommands() : List.of();
+    }
+
     public void executeCommand(MinecraftServer server, CommandSourceStack source, String command) {
         try {
             server.getCommands().getDispatcher().execute(command, source);
         } catch (CommandSyntaxException e) {
             FabricCarbot.LOGGER.error("Failed to execute command: {}", command, e);
+        }
+    }
+
+    // 新增：执行一组命令
+    public void executeCommands(MinecraftServer server, CommandSourceStack source, List<String> commands) {
+        for (String cmd : commands) {
+            executeCommand(server, source, cmd);
         }
     }
 }
