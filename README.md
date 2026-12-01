@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # FabricCarbot
 
 Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDReforged 的 BotKikai：
@@ -12,7 +11,7 @@ Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDR
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.167.0+26.3 |
 | Carpet | 26.3+v261008（或同版本任意构建） |
-| Java | 25+（本机 26） |
+| Java | 25+（测试机器 26） |
 
 ## 安装
 
