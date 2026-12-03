@@ -1,9 +1,11 @@
 # FabricCarbot
 
 Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDReforged 的 BotKikai：
-支持**中文别名**、**登记坐标/维度/朝向**、**按别名一键召唤**、**折叠列表管理**、**生成后脚本**与**删除二次确认**。
+支持**中文别名**、**登记坐标/维度/朝向**、**按别名一键召唤**、**折叠列表管理**、**生成后脚本**、**删除二次确认**与**Carpet 规则/多语言**。
 
-当前版本：**1.1.0**（下载：[GitHub Release 26.3-1.1.0](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-1.1.0)）
+当前版本：**1.2.0**（下载：[GitHub Release 26.3-1.2.0](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-1.2.0)）
+
+> 1.2.0 更新：修复 Carpet 规则翻译键（`carbot.rule.*`），规则名/描述现在会随 `/carpet language` 切换中英文；`/carbot help` 改为服务端解析，同样跟随语言；新增 128×128 图标；帮助文案修正（规则在 `/carbot` 下，不在 `/carpet`）。
 
 ## 依赖
 
@@ -20,7 +22,7 @@ Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDR
 1. 安装 [Fabric Loader 0.20.1](https://fabricmc.net/use/) 与 Minecraft 26.3。
 2. 放入 `fabric-carpet-26.3+v261008.jar`（[Modrinth](https://modrinth.com/mod/carpet)）。
 3. 放入 `fabric-api-0.167.0+26.3.jar`。
-4. 放入本模组 jar（[下载 fabriccarbot-1.1.0.jar](https://github.com/xiaoniangaoh/fabriccarbot/releases/download/26.3-1.1.0/fabriccarbot-1.1.0.jar)）。
+4. 放入本模组 jar（[下载 fabriccarbot-1.2.0.jar](https://github.com/xiaoniangaoh/fabriccarbot/releases/download/26.3-1.2.0/fabriccarbot-1.2.0.jar)）。
 5. 启动服务端/单人游戏即可。
 
 ## 命令一览
@@ -43,6 +45,37 @@ Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDR
 | `/carbot script run <假人名>` | 立即运行单个假人的脚本 |
 | `/carbot script run-all <别名>` | 依次运行整组所有在线假人的脚本（只反馈一次） |
 | `/carbot perm <命令> <等级>` | 动态设置子命令权限等级 |
+| `/carbot rule <规则名> <值>` | 修改 FabricCarbot 的 Carpet 规则（见下节） |
+| `/carbot defaults` | 查看已修改过的规则 |
+| `/carbot help` | 显示帮助（跟随 `/carpet language` 切换中英文） |
+
+## Carpet 规则
+
+FabricCarbot 通过 Carpet 扩展机制注册了 3 条规则，**它们挂在 `/carbot` 命令下**（Carpet 扩展的规则不会出现在 `/carpet` 里，这是 Carpet 的设计）：
+
+| 规则 | 默认值 | 说明 |
+|------|--------|------|
+| `carbotEnabled` | `true` | 是否启用 FabricCarbot |
+| `carbotDebug` | `false` | 调试日志输出 |
+| `carbotDefaultPermission` | `2` | 子命令默认权限等级（0–4） |
+
+```
+/carbot rule carbotEnabled false      # 关闭模组功能
+/carbot rule carbotDebug true         # 打开调试日志
+/carbot rule carbotDefaultPermission 3
+/carbot defaults                      # 查看已改动的规则
+```
+
+> 规则名支持 Tab 补全；`/carbot list` 仍用于列出假人组，查看规则变动请用 `/carbot defaults`。
+
+## 语言切换
+
+```
+/carpet language en_us     # 英文
+/carpet language zh_cn     # 中文
+```
+
+切换后规则名/描述、`/carbot help` 与命令提示都会跟随变化（语言文件位于 `assets/fabriccarbot/lang/`）。
 
 ## 功能说明
 
@@ -100,6 +133,8 @@ Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDR
 /carbot list
 /carbot list expand 小明
 /carbot script run-all 小明
+/carbot rule carbotEnabled false
+/carbot defaults
 /carbot kill 小明
 /carbot remove 小明
 /carbot confirm
@@ -115,10 +150,12 @@ Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDR
 gradle build
 ```
 
-产物位于 `build/libs/fabriccarbot-1.1.0.jar`。
+产物位于 `build/libs/fabriccarbot-1.2.0.jar`。
 
 ## 实现说明
 
 - 作为 Carpet 扩展（`CarpetExtension`）注册，命令通过 `CarpetServer.manageExtension` 挂载。
+- 规则由 `carpet.api.settings.SettingsManager` 管理，identifier 为 `carbot`，因此规则命令是 `/carbot rule ...` 而不是 `/carpet ...`。
 - 假人实体由 Carpet 的 `/player <name> spawn at x y z yaw pitch in <dim>` 原生能力创建，本模组只负责别名映射、坐标记忆与脚本管理。
 - 别名不区分大小写（英文部分），中文别名原样匹配。
+- 语言文件键格式为 `carbot.rule.<规则名>.name/.desc`，`canHasTranslations` 提供给 Carpet 合并。

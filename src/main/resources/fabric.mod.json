@@ -4,9 +4,10 @@
   "version": "${version}",
   "name": "FabricCarbot",
   "description": "Carpet 假人一键召唤管理（中文别名、登记坐标），Fabric 26.3 端替代 bot_kikai",
-  "authors": ["You"],
+  "authors": ["xiaoniangaoh"],
   "contact": {},
   "license": "MIT",
+  "icon": "assets/fabriccarbot/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": ["com.example.fabriccarbot.FabricCarbot"]

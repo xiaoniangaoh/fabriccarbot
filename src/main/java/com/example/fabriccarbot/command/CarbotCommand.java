@@ -1,5 +1,6 @@
 package com.example.fabriccarbot.command;
 
+import carpet.utils.Translations;
 import com.example.fabriccarbot.FabricCarbot;
 import com.example.fabriccarbot.data.BotManager;
 import com.example.fabriccarbot.data.BotRecord;
@@ -173,7 +174,8 @@ public class CarbotCommand {
                 .then(script)
                 .then(confirm)
                 .then(cancel)
-                .then(permCmd));
+                .then(permCmd)
+                .then(literal("help").executes(CarbotCommand::help)));
     }
 
     // ------------------------------------------------------------------ 基础命令
@@ -665,7 +667,45 @@ public class CarbotCommand {
         }
     }
 
-    // ------------------------------------------------------------------ 工具
+    // ------------------------------------------------------------------ 帮助
+
+    private static int help(CommandContext<CommandSourceStack> ctx) {
+        CommandSourceStack source = ctx.getSource();
+        MutableComponent out = tr("command.fabriccarbot.help_title").append(NL);
+        out.append(NL);
+        out.append(tr("command.fabriccarbot.help_add")).append(NL);
+        out.append(tr("command.fabriccarbot.help_spawn")).append(NL);
+        out.append(tr("command.fabriccarbot.help_kill")).append(NL);
+        out.append(tr("command.fabriccarbot.help_list")).append(NL);
+        out.append(tr("command.fabriccarbot.help_list_expand")).append(NL);
+        out.append(tr("command.fabriccarbot.help_remove")).append(NL);
+        out.append(tr("command.fabriccarbot.help_remove_bot")).append(NL);
+        out.append(tr("command.fabriccarbot.help_script")).append(NL);
+        out.append(tr("command.fabriccarbot.help_script_remove")).append(NL);
+        out.append(tr("command.fabriccarbot.help_script_run")).append(NL);
+        out.append(tr("command.fabriccarbot.help_script_run_all")).append(NL);
+        out.append(tr("command.fabriccarbot.help_script_list")).append(NL);
+        out.append(tr("command.fabriccarbot.help_script_clear")).append(NL);
+        out.append(tr("command.fabriccarbot.help_confirm")).append(NL);
+        out.append(tr("command.fabriccarbot.help_cancel")).append(NL);
+        out.append(tr("command.fabriccarbot.help_perm")).append(NL);
+        out.append(tr("command.fabriccarbot.help_help")).append(NL);
+        out.append(NL);
+        out.append(tr("command.fabriccarbot.help_footer"));
+        source.sendSuccess(() -> out, false);
+        return 1;
+    }
+
+    /**
+     * 服务端优先解析：跟随 /carpet language 切换语言（Carpet 的 Translations 由 canHasTranslations 合并）。
+     * 若服务端没有该 key（例如语言文件缺失），回退到客户端 Component.translatable。
+     */
+    private static MutableComponent tr(String key) {
+        if (Translations.hasTranslation(key)) {
+            return Component.literal(Translations.tr(key));
+        }
+        return Component.translatable(key);
+    }
 
     private static MutableComponent btn(String label, String command, String hover) {
         return Component.literal(label).setStyle(Style.EMPTY
