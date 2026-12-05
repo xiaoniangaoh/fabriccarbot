@@ -217,9 +217,12 @@ public class CarbotCommand {
         }
 
         final int count = bots.size();
+        final String fAlias = alias;
         source.sendSuccess(() -> Component.literal(
-                "§a已召唤 §f" + count + " §a个假人 (别名 §f" + alias + "§a)。"
-                        + "§7脚本请用 §f/carbot list expand " + alias + " §7里的 §a[▶运行脚本] §7按钮执行"), false);
+                        "§a已召唤 §f" + count + " §a个假人 (别名 §f" + fAlias + "§a)。")
+                .append(Component.literal(" "))
+                .append(btn("§a[▶运行脚本]", "/carbot script run-all " + fAlias, "为整组所有在线假人运行脚本"))
+                .append(Component.literal(" §7或 §f/carbot list expand " + fAlias + " §7查看详情")), false);
         return 1;
     }
 
