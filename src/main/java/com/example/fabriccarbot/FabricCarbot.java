@@ -51,13 +51,13 @@ public class FabricCarbot implements ModInitializer, CarpetExtension {
 
     @Override
     public String version() {
-        return "1.2.0";
+        return "1.2.1";
     }
 
     @Override
     public SettingsManager extensionSettingsManager() {
         if (settingsManager == null) {
-            settingsManager = new SettingsManager("1.2.0", "carbot", "FabricCarbot");
+            settingsManager = new SettingsManager("1.2.1", "carbot", "FabricCarbot");
             settingsManager.parseSettingsClass(CarpetSettings.class);
         }
         return settingsManager;

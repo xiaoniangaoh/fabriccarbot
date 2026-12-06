@@ -3,9 +3,9 @@
 Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDReforged 的 BotKikai：
 支持**中文别名**、**登记坐标/维度/朝向**、**按别名一键召唤**、**折叠列表管理**、**生成后脚本**、**删除二次确认**与**Carpet 规则/多语言**。
 
-当前版本：**1.2.0**（下载：[GitHub Release 26.3-1.2.0](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-1.2.0)）
+当前版本：**1.2.1**（下载：[GitHub Release 26.3-1.2.1](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-1.2.1)）
 
-> 1.2.0 更新：修复 Carpet 规则翻译键（`carbot.rule.*`），规则名/描述现在会随 `/carpet language` 切换中英文；`/carbot help` 改为服务端解析，同样跟随语言；新增 128×128 图标；帮助文案修正（规则在 `/carbot` 下，不在 `/carpet`）。
+> 1.2.0 更新：修复 Carpet 规则翻译键（`carbot.rule.*`），规则名/描述现在会随 `/carpet language` 切换中英文；`/carbot help` 改为服务端解析，同样跟随语言；新增 128×128 图标；帮助文案修正（规则在 `/carbot` 下，不在 `/carpet`）。1.2.1 更新：`/carbot spawn` 召唤成功后的 `[▶运行脚本]` 由纯文本改为真正的可点击按钮，点击即整组运行脚本。
 
 ## 依赖
 
@@ -22,7 +22,7 @@ Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDR
 1. 安装 [Fabric Loader 0.20.1](https://fabricmc.net/use/) 与 Minecraft 26.3。
 2. 放入 `fabric-carpet-26.3+v261008.jar`（[Modrinth](https://modrinth.com/mod/carpet)）。
 3. 放入 `fabric-api-0.167.0+26.3.jar`。
-4. 放入本模组 jar（[下载 fabriccarbot-1.2.0.jar](https://github.com/xiaoniangaoh/fabriccarbot/releases/download/26.3-1.2.0/fabriccarbot-1.2.0.jar)）。
+4. 放入本模组 jar（[下载 fabriccarbot-1.2.1.jar](https://github.com/xiaoniangaoh/fabriccarbot/releases/download/26.3-1.2.1/fabriccarbot-1.2.1.jar)）。
 5. 启动服务端/单人游戏即可。
 
 ## 命令一览
@@ -150,7 +150,7 @@ FabricCarbot 通过 Carpet 扩展机制注册了 3 条规则，**它们挂在 `/
 gradle build
 ```
 
-产物位于 `build/libs/fabriccarbot-1.2.0.jar`。
+产物位于 `build/libs/fabriccarbot-1.2.1.jar`。
 
 ## 实现说明
 

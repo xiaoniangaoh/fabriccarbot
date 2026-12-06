@@ -3,9 +3,9 @@
 Fabric-side Carpet bot management mod for Minecraft 26.3, inspired by MCDReforged's BotKikai:
 Supports **Chinese aliases**, **registering coordinates/dimensions/yaw**, **one-click spawn by alias**, **collapsible list management**, **post-spawn scripts**, **double-confirm deletion**, plus **Carpet rules and localization**.
 
-Current version: **1.2.0** (download: [GitHub Release 26.3-1.2.0](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-1.2.0))
+Current version: **1.2.1** (download: [GitHub Release 26.3-1.2.1](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-1.2.1))
 
-> 1.2.0 changes: fixed the Carpet rule translation keys (`carbot.rule.*`), so rule names/descriptions now follow `/carpet language`; `/carbot help` is resolved server-side and follows the same language; new 128×128 icon; corrected help text (rules live under `/carbot`, not `/carpet`).
+> 1.2.0 changes: fixed the Carpet rule translation keys (`carbot.rule.*`), so rule names/descriptions now follow `/carpet language`; `/carbot help` is resolved server-side and follows the same language; new 128×128 icon; corrected help text (rules live under `/carbot`, not `/carpet`). 1.2.1: the `[▶ run script]` button after `/carbot spawn` is now a real clickable button that runs scripts for the whole group.
 
 ## Dependencies
 
@@ -22,7 +22,7 @@ Current version: **1.2.0** (download: [GitHub Release 26.3-1.2.0](https://github
 1. Install [Fabric Loader 0.20.1](https://fabricmc.net/use/) with Minecraft 26.3.
 2. Add `fabric-carpet-26.3+v261008.jar` ([Modrinth](https://modrinth.com/mod/carpet)).
 3. Add `fabric-api-0.167.0+26.3.jar`.
-4. Add this mod's jar ([download fabriccarbot-1.2.0.jar](https://github.com/xiaoniangaoh/fabriccarbot/releases/download/26.3-1.2.0/fabriccarbot-1.2.0.jar)).
+4. Add this mod's jar ([download fabriccarbot-1.2.1.jar](https://github.com/xiaoniangaoh/fabriccarbot/releases/download/26.3-1.2.1/fabriccarbot-1.2.1.jar)).
 5. Start your server or singleplayer.
 
 ## Command Overview
@@ -150,7 +150,7 @@ Registrations are stored in `config/fabriccarbot/bots.json`, auto-loaded on serv
 gradle build
 ```
 
-Output: `build/libs/fabriccarbot-1.2.0.jar`.
+Output: `build/libs/fabriccarbot-1.2.1.jar`.
 
 ## Implementation Notes
 
