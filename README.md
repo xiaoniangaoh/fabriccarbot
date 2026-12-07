@@ -1,4 +1,5 @@
 # FabricCarbot
+![Downloads](https://img.shields.io/github/downloads/xiaoniangaoh/fabriccarbot/total)
 
 Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDReforged 的 BotKikai：
 支持**中文别名**、**登记坐标/维度/朝向**、**按别名一键召唤**、**折叠列表管理**、**生成后脚本**、**删除二次确认**与**Carpet 规则/多语言**。
