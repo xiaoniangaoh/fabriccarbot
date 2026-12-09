@@ -1,5 +1,5 @@
 # FabricCarbot
-
+<img width="720" height="480" alt="icon" src="https://github.com/user-attachments/assets/380c9c15-ffd6-4d62-8d5c-e530438b2a6d" />
 Fabric-side Carpet bot management mod for Minecraft 26.3, inspired by MCDReforged's BotKikai:
 Supports **Chinese aliases**, **registering coordinates/dimensions/yaw**, **one-click spawn by alias**, **collapsible list management**, **post-spawn scripts**, **double-confirm deletion**, plus **Carpet rules and localization**.
 
