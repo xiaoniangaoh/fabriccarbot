@@ -1,12 +1,13 @@
+
 # FabricCarbot
 <img width="720" height="480" alt="icon" src="https://github.com/user-attachments/assets/380c9c15-ffd6-4d62-8d5c-e530438b2a6d" />
 
 Fabric-side Carpet bot management mod for Minecraft 26.3, inspired by MCDReforged's BotKikai:
 Supports **Chinese aliases**, **registering coordinates/dimensions/yaw**, **one-click spawn by alias**, **collapsible list management**, **post-spawn scripts**, **double-confirm deletion**, plus **Carpet rules and localization**.
 
-Current version: **1.2.1** (download: [GitHub Release 26.3-1.2.1](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-1.2.1))
+Current version: **2.0.0** (download: [GitHub Release 26.3-2.0.0](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-2.0.0))
 
-> 1.2.0 changes: fixed the Carpet rule translation keys (`carbot.rule.*`), so rule names/descriptions now follow `/carpet language`; `/carbot help` is resolved server-side and follows the same language; new 128×128 icon; corrected help text (rules live under `/carbot`, not `/carpet`). 1.2.1: the `[▶ run script]` button after `/carbot spawn` is now a real clickable button that runs scripts for the whole group.
+> 2.0.0 changes: added GUI client menu (`/carbot gui` / `/cb`) with per-alias group expansion, single/all spawn & kill, post-spawn script execution, double-confirm deletion, and bottom-row prev/next/search/refresh/close navigation; added `/carbot search` (anvil search, fixed the extra "实时更新" gray tooltip line), `/carbot spawn-bot`, `/carbot kill-bot`; fixed arrow-head skin loss in pure carpet+carbot environments.
 
 ## Dependencies
 
@@ -23,7 +24,7 @@ Current version: **1.2.1** (download: [GitHub Release 26.3-1.2.1](https://github
 1. Install [Fabric Loader 0.20.1](https://fabricmc.net/use/) with Minecraft 26.3.
 2. Add `fabric-carpet-26.3+v261008.jar` ([Modrinth](https://modrinth.com/mod/carpet)).
 3. Add `fabric-api-0.167.0+26.3.jar`.
-4. Add this mod's jar ([download fabriccarbot-1.2.1.jar](https://github.com/xiaoniangaoh/fabriccarbot/releases/download/26.3-1.2.1/fabriccarbot-1.2.1.jar)).
+4. Add this mod's jar ([download fabriccarbot-2.0.0.jar](https://github.com/xiaoniangaoh/fabriccarbot/releases/download/26.3-2.0.0/fabriccarbot-2.0.0.jar)).
 5. Start your server or singleplayer.
 
 ## Command Overview
@@ -31,13 +32,17 @@ Current version: **1.2.1** (download: [GitHub Release 26.3-1.2.1](https://github
 | Command | Description |
 |---------|-------------|
 | `/carbot add <botName> <alias>` | Register a bot at current position, dimension, and yaw (alias can be Chinese) |
+| `/carbot addpos <botName> <alias> <x> <y> <z> [dimension] [yaw pitch]` | Register with explicit position/rotation |
 | `/carbot spawn <alias>` | Spawn the whole group of Carpet bots at registered position by alias |
-| `/carbot kill <alias>` | Recall (kill) that group of bots |
+| `/carbot spawn-bot <botName>` | Spawn only one bot (keeps its record) |
+| `/carbot kill <alias>` | Kill (recall) all bots in a group |
+| `/carbot kill-bot <botName>` | Kill only one bot (keeps its record) |
 | `/carbot list` | List all registrations grouped by alias with buttons (collapsed) |
 | `/carbot list expand <alias>` | Expand bot details for an alias (includes run-script button) |
+| `/carbot search <keyword>` | Anvil search for bots/aliases; click [Expand] to view full group, [▶Script] to run, [Delete] to remove |
 | `/carbot remove <alias>` | Delete all registrations under an alias (requires double-confirm) |
-| `/carbot remove-bot <name>` | Delete a specific bot by name (requires double-confirm) |
-| `/carbot confirm` | **Confirm deletion** (used with above delete commands) |
+| `/carbot remove-bot <name>` | Delete a specific bot by name (requires double-confirm; recalls it first if online) |
+| `/carbot confirm` | **Confirm deletion** (used with above delete commands; auto-expires after 120s) |
 | `/carbot cancel` | **Cancel** pending deletion operation |
 | `/carbot script add <alias> <command>[;<command>...]` | Add post-spawn script; `{name}` will be replaced with bot name |
 | `/carbot script list <alias>` | View scripts (with run/delete buttons) |
@@ -48,6 +53,8 @@ Current version: **1.2.1** (download: [GitHub Release 26.3-1.2.1](https://github
 | `/carbot perm <command> <level>` | Dynamically set permission level for a subcommand |
 | `/carbot rule <rule> <value>` | Change a FabricCarbot Carpet rule (see below) |
 | `/carbot defaults` | List rules changed from their defaults |
+| `/carbot gui [alias]` | Open the bot GUI menu (alias optional) |
+| `/carbot cb` | GUI shortcut, same as `/carbot gui` |
 | `/carbot help` | Show help (follows `/carpet language`) |
 
 ## Carpet Rules
@@ -76,22 +83,30 @@ FabricCarbot registers 3 rules through the Carpet extension API. **They belong t
 /carpet language zh_cn     # Chinese
 ```
 
-After switching, rule names/descriptions and `/carbot help` follow the new language (language files live in `assets/fabriccarbot/lang/`).
+After switching, rule names/descriptions and `/carbot help` follow the new language (language files live in `assets/fabriccarbot/lang/`, supporting `zh_cn`, `zh_tw`, `en_us`, `es_ar`, `fr_fr`, `pt_br`).
 
 ## Features
 
-### 1. Collapsible List with Interactive Buttons
+### 1. Collapsible List with Interactive Buttons (GUI)
 
-`/carbot list` displays groups by alias, each with clickable buttons:
+`/carbot gui` (or `/cb`) opens the GUI menu, displaying groups by alias with clickable buttons:
 
 ```
 1. XiaoMing (3 bots, 2 online)   [Spawn][Kill]   [Expand]      [Remove]
 ```
 
 - `[Spawn]`: Spawn the group
-- `[Kill]`: Kill the group
+- `[Kill]`: Kill the group (keeps its record)
 - `[Expand]`: View bot details and scripts
 - `[Remove]`: Delete the group (requires double-confirm)
+
+Expanded group view shows each bot:
+
+```
+• Steve [Online]   [Spawn][Kill][Script]   [Delete]
+```
+
+Bottom row offers Prev / Next / Search Bots / Refresh / Close navigation; group page additionally provides "Spawn All / Kill All".
 
 ### 2. Post-Spawn Scripts (Manual Execution)
 
@@ -151,7 +166,7 @@ Registrations are stored in `config/fabriccarbot/bots.json`, auto-loaded on serv
 gradle build
 ```
 
-Output: `build/libs/fabriccarbot-1.2.1.jar`.
+Output: `build/libs/fabriccarbot-2.0.0.jar`.
 
 ## Implementation Notes
 

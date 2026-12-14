@@ -130,6 +130,15 @@ public class BotManager {
         return record != null ? record.getPostSpawnCommands() : List.of();
     }
 
+    public void updateBotPosition(String botName, String dimension, double x, double y, double z, float yaw, float pitch) {
+        BotRecord record = botsByName.get(botName);
+        if (record != null) {
+            record.dimension = dimension;
+            record.x = x; record.y = y; record.z = z;
+            record.yaw = yaw; record.pitch = pitch;
+            save();
+        }
+    }
     public void executeCommand(MinecraftServer server, CommandSourceStack source, String command) {
         try {
             server.getCommands().getDispatcher().execute(command, source);
