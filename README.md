@@ -92,6 +92,7 @@ FabricCarbot 通过 Carpet 扩展机制注册了 3 条规则，**它们挂在 `/
 ### 1. 折叠列表与交互按钮（GUI）
 
 `/carbot gui`（或 `/cb`）打开 GUI 菜单
+
 <img width="699" height="546" alt="屏幕截图 2026-12-17 103151" src="https://github.com/user-attachments/assets/e1e58900-b991-41cd-9f6d-693d98675bd2" />
 
 左下角搜索功能
