@@ -56,7 +56,7 @@ Fabric 端 Carpet 假人管理模组，面向 Minecraft 26.3，功能参照 MCDR
 | `/carbot rule <规则名> <值>` | 修改 FabricCarbot 的 Carpet 规则（见下节） |
 | `/carbot defaults` | 查看已修改过的规则 |
 | `/carbot gui [别名]` | 打开 GUI 客户端菜单（可带别名直接打开组） |
-| `/carbot cb` | GUI 快捷入口，与 `/carbot gui` 等效 |
+| `/cb` | GUI 快捷入口，与 `/carbot gui` 等效 |
 | `/carbot help` | 显示帮助（跟随 `/carpet language` 切换中英文） |
 
 ## Carpet 规则
@@ -91,7 +91,16 @@ FabricCarbot 通过 Carpet 扩展机制注册了 3 条规则，**它们挂在 `/
 
 ### 1. 折叠列表与交互按钮（GUI）
 
-`/carbot gui`（或 `/cb`）打开 GUI 菜单，按别名分组显示，每组带可点击按钮：
+`/carbot gui`（或 `/cb`）打开 GUI 菜单
+<img width="699" height="546" alt="屏幕截图 2026-12-17 103151" src="https://github.com/user-attachments/assets/e1e58900-b991-41cd-9f6d-693d98675bd2" />
+
+左下角搜索功能
+
+<img width="688" height="308" alt="屏幕截图 2026-12-17 103307" src="https://github.com/user-attachments/assets/e4b5b9f2-e083-4ee4-85c0-56016086bb7a" />
+
+按别名分组显示，每组带可点击按钮：<img width="757" height="147" alt="屏幕截图 2026-12-17 103357" src="https://github.com/user-attachments/assets/fca54916-07bb-4134-851a-7d7a65065e40" />
+<img width="663" height="145" alt="屏幕截图 2026-12-17 103352" src="https://github.com/user-attachments/assets/8bb5f56c-f8fc-4bcf-83c9-e25f965f9f51" />
+
 
 ```
 1. 小明 (3 个, 2 在线)   [召唤][召回]   [展开]      [移除]
