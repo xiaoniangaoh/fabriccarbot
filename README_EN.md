@@ -1,5 +1,7 @@
 
 # FabricCarbot
+![Downloads](https://img.shields.io/github/downloads/xiaoniangaoh/fabriccarbot/total)
+
 <img width="720" height="480" alt="icon" src="https://github.com/user-attachments/assets/380c9c15-ffd6-4d62-8d5c-e530438b2a6d" />
 
 Fabric-side Carpet bot management mod for Minecraft 26.3, inspired by MCDReforged's BotKikai:
@@ -7,7 +9,7 @@ Supports **Chinese aliases**, **registering coordinates/dimensions/yaw**, **one-
 
 Current version: **2.0.0** (download: [GitHub Release 26.3-2.0.0](https://github.com/xiaoniangaoh/fabriccarbot/releases/tag/26.3-2.0.0))
 
-> 2.0.0 changes: added GUI client menu (`/carbot gui` / `/cb`) with per-alias group expansion, single/all spawn & kill, post-spawn script execution, double-confirm deletion, and bottom-row prev/next/search/refresh/close navigation; added `/carbot search` (anvil search, fixed the extra "实时更新" gray tooltip line), `/carbot spawn-bot`, `/carbot kill-bot`; fixed arrow-head skin loss in pure carpet+carbot environments.
+> 2.0.0 changes: added GUI client menu (`/carbot gui` / `/cb`) with per-alias group expansion, single/all spawn & kill, post-spawn script execution, double-confirm deletion, and bottom-row prev/next/search/refresh/close navigation; added `/carbot search` (anvil search, with a fix for the extra gray "Live updates" tooltip line), `/carbot spawn-bot`, and `/carbot kill-bot`; fixed the extra gray "Live updates" text in head tooltips and missing arrow-head textures in environments with only Carpet and FabricCarbot installed.
 
 ## Dependencies
 
@@ -54,7 +56,7 @@ Current version: **2.0.0** (download: [GitHub Release 26.3-2.0.0](https://github
 | `/carbot rule <rule> <value>` | Change a FabricCarbot Carpet rule (see below) |
 | `/carbot defaults` | List rules changed from their defaults |
 | `/carbot gui [alias]` | Open the bot GUI menu (alias optional) |
-| `/carbot cb` | GUI shortcut, same as `/carbot gui` |
+| `/cb` | GUI shortcut, same as `/carbot gui` |
 | `/carbot help` | Show help (follows `/carpet language`) |
 
 ## Carpet Rules
@@ -90,6 +92,17 @@ After switching, rule names/descriptions and `/carbot help` follow the new langu
 ### 1. Collapsible List with Interactive Buttons (GUI)
 
 `/carbot gui` (or `/cb`) opens the GUI menu, displaying groups by alias with clickable buttons:
+
+<img width="699" height="546" alt="GUI menu" src="https://github.com/user-attachments/assets/e1e58900-b991-41cd-9f6d-693d98675bd2" />
+
+The search function is at the lower left:
+
+<img width="688" height="308" alt="GUI search" src="https://github.com/user-attachments/assets/e4b5b9f2-e083-4ee4-85c0-56016086bb7a" />
+
+Groups are displayed by alias, with clickable buttons:
+
+<img width="757" height="147" alt="Collapsed alias group" src="https://github.com/user-attachments/assets/fca54916-07bb-4134-851a-7d7a65065e40" />
+<img width="663" height="145" alt="Expanded alias group" src="https://github.com/user-attachments/assets/8bb5f56c-f8fc-4bcf-83c9-e25f965f9f51" />
 
 ```
 1. XiaoMing (3 bots, 2 online)   [Spawn][Kill]   [Expand]      [Remove]
