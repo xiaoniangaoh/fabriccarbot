@@ -3,7 +3,7 @@
   "id": "fabriccarbot",
   "version": "${version}",
   "name": "FabricCarbot",
-  "description": "Carpet 假人一键召唤管理（中文别名、登记坐标），Fabric 26.3 端替代 bot_kikai",
+  "description": "Carpet 假人一键召唤管理（中文别名、登记坐标），Fabric 26.4 端替代 bot_kikai",
   "authors": ["xiaoniangaoh"],
   "contact": {},
   "license": "MIT",
@@ -14,7 +14,7 @@
   },
   "depends": {
     "fabricloader": ">=0.19.5",
-    "minecraft": "26.3",
+    "minecraft": "26.4",
     "java": ">=25",
     "fabric-api": "*",
     "carpet": "*"

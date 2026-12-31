@@ -6,7 +6,7 @@ import com.example.fabriccarbot.data.BotManager;
 import com.example.fabriccarbot.data.BotRecord;
 import com.example.fabriccarbot.gui.BotGui;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandBuildContext;
@@ -19,7 +19,8 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.Vec2;
@@ -77,91 +78,90 @@ public class CarbotCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
-        // 权限检查闭包：动态读取 CMD_PERM
-        Function<String, Predicate<CommandSourceStack>> perm = cmd -> source -> {
+        // 26.4 命令节点权限只接受 PermissionProviderCheck / Fabric PermissionPredicates 包装的谓词
+        Function<String, Predicate<CommandSourceStack>> perm = cmd -> PermissionPredicates.custom(ctx -> {
             PermissionLevel required = CMD_PERM.getOrDefault(cmd, PermissionLevel.GAMEMASTERS);
-            return source.permissions() instanceof LevelBasedPermissionSet set
-                    && set.level().isEqualOrHigherThan(required);
-        };
+            return ctx.permissionLevel().isEqualOrHigherThan(required);
+        }, false);
 
         LiteralArgumentBuilder<CommandSourceStack> add = literal("add")
                 .requires(perm.apply("add"))
-                .then(argument("botName", StringArgumentType.word())
-                        .then(argument("alias", StringArgumentType.greedyString())
+                .then(argument("botName", StringArgument.word())
+                        .then(argument("alias", StringArgument.greedyString())
                                 .executes(ctx -> addBot(ctx,
-                                        StringArgumentType.getString(ctx, "botName"),
-                                        StringArgumentType.getString(ctx, "alias")))));
+                                        StringArgument.getString(ctx, "botName"),
+                                        StringArgument.getString(ctx, "alias")))));
 
         LiteralArgumentBuilder<CommandSourceStack> spawn = literal("spawn")
                 .requires(perm.apply("spawn"))
-                .then(argument("alias", StringArgumentType.greedyString())
-                        .executes(ctx -> spawnBot(ctx, StringArgumentType.getString(ctx, "alias"))));
+                .then(argument("alias", StringArgument.greedyString())
+                        .executes(ctx -> spawnBot(ctx, StringArgument.getString(ctx, "alias"))));
 
         LiteralArgumentBuilder<CommandSourceStack> spawnBotOne = literal("spawn-bot")
                 .requires(perm.apply("spawn-bot"))
-                .then(argument("botName", StringArgumentType.word())
-                        .executes(ctx -> spawnBotOne(ctx, StringArgumentType.getString(ctx, "botName"))));
+                .then(argument("botName", StringArgument.word())
+                        .executes(ctx -> spawnBotOne(ctx, StringArgument.getString(ctx, "botName"))));
 
         LiteralArgumentBuilder<CommandSourceStack> kill = literal("kill")
                 .requires(perm.apply("kill"))
-                .then(argument("alias", StringArgumentType.greedyString())
-                        .executes(ctx -> killBot(ctx, StringArgumentType.getString(ctx, "alias"))));
+                .then(argument("alias", StringArgument.greedyString())
+                        .executes(ctx -> killBot(ctx, StringArgument.getString(ctx, "alias"))));
 
         LiteralArgumentBuilder<CommandSourceStack> killBotOne = literal("kill-bot")
                 .requires(perm.apply("kill-bot"))
-                .then(argument("botName", StringArgumentType.word())
-                        .executes(ctx -> killBotOne(ctx, StringArgumentType.getString(ctx, "botName"))));
+                .then(argument("botName", StringArgument.word())
+                        .executes(ctx -> killBotOne(ctx, StringArgument.getString(ctx, "botName"))));
 
         LiteralArgumentBuilder<CommandSourceStack> list = literal("list")
                 .requires(perm.apply("list"))
                 .executes(CarbotCommand::listBots)
                 .then(literal("expand")
                         .requires(perm.apply("list"))
-                        .then(argument("alias", StringArgumentType.greedyString())
-                                .executes(ctx -> listExpand(ctx, StringArgumentType.getString(ctx, "alias")))));
+                        .then(argument("alias", StringArgument.greedyString())
+                                .executes(ctx -> listExpand(ctx, StringArgument.getString(ctx, "alias")))));
 
         LiteralArgumentBuilder<CommandSourceStack> remove = literal("remove")
                 .requires(perm.apply("remove"))
-                .then(argument("alias", StringArgumentType.greedyString())
-                        .executes(ctx -> removeBot(ctx, StringArgumentType.getString(ctx, "alias"))));
+                .then(argument("alias", StringArgument.greedyString())
+                        .executes(ctx -> removeBot(ctx, StringArgument.getString(ctx, "alias"))));
 
         LiteralArgumentBuilder<CommandSourceStack> removeBot = literal("remove-bot")
                 .requires(perm.apply("remove-bot"))
-                .then(argument("botName", StringArgumentType.word())
-                        .executes(ctx -> removeBotByName(ctx, StringArgumentType.getString(ctx, "botName"))));
+                .then(argument("botName", StringArgument.word())
+                        .executes(ctx -> removeBotByName(ctx, StringArgument.getString(ctx, "botName"))));
 
         LiteralArgumentBuilder<CommandSourceStack> script = literal("script")
                 .requires(perm.apply("script"))
                 .then(literal("add")
                         .requires(perm.apply("script"))
-                        .then(argument("aliasAndCmd", StringArgumentType.greedyString())
+                        .then(argument("aliasAndCmd", StringArgument.greedyString())
                                 .executes(ctx -> scriptAdd(ctx,
-                                        StringArgumentType.getString(ctx, "aliasAndCmd")))))
+                                        StringArgument.getString(ctx, "aliasAndCmd")))))
                 .then(literal("remove")
                         .requires(perm.apply("script"))
-                        .then(argument("aliasAndIndex", StringArgumentType.greedyString())
+                        .then(argument("aliasAndIndex", StringArgument.greedyString())
                                 .executes(ctx -> scriptRemove(ctx,
-                                        StringArgumentType.getString(ctx, "aliasAndIndex")))))
+                                        StringArgument.getString(ctx, "aliasAndIndex")))))
                 .then(literal("run")
                         .requires(perm.apply("script"))
-                        .then(argument("botName", StringArgumentType.greedyString())
+                        .then(argument("botName", StringArgument.greedyString())
                                 .executes(ctx -> scriptRun(ctx,
-                                        StringArgumentType.getString(ctx, "botName")))))
+                                        StringArgument.getString(ctx, "botName")))))
                 .then(literal("run-all")
                         .requires(perm.apply("script"))
-                        .then(argument("alias", StringArgumentType.greedyString())
+                        .then(argument("alias", StringArgument.greedyString())
                                 .executes(ctx -> scriptRunAll(ctx,
-                                        StringArgumentType.getString(ctx, "alias")))))
+                                        StringArgument.getString(ctx, "alias")))))
                 .then(literal("list")
                         .requires(perm.apply("script"))
-                        .then(argument("alias", StringArgumentType.greedyString())
+                        .then(argument("alias", StringArgument.greedyString())
                                 .executes(ctx -> scriptList(ctx,
-                                        StringArgumentType.getString(ctx, "alias")))))
+                                        StringArgument.getString(ctx, "alias")))))
                 .then(literal("clear")
                         .requires(perm.apply("script"))
-                        .then(argument("alias", StringArgumentType.greedyString())
+                        .then(argument("alias", StringArgument.greedyString())
                                 .executes(ctx -> scriptClear(ctx,
-                                        StringArgumentType.getString(ctx, "alias")))));
+                                        StringArgument.getString(ctx, "alias")))));
 
         LiteralArgumentBuilder<CommandSourceStack> confirm = literal("confirm")
                 .requires(perm.apply("confirm"))
@@ -173,26 +173,26 @@ public class CarbotCommand {
 
         LiteralArgumentBuilder<CommandSourceStack> search = literal("search")
                 .requires(perm.apply("list"))
-                .then(argument("keyword", StringArgumentType.greedyString())
-                        .executes(ctx -> searchBots(ctx, StringArgumentType.getString(ctx, "keyword"))));
+                .then(argument("keyword", StringArgument.greedyString())
+                        .executes(ctx -> searchBots(ctx, StringArgument.getString(ctx, "keyword"))));
 
         LiteralArgumentBuilder<CommandSourceStack> addpos = literal("addpos")
                 .requires(perm.apply("add"))
-                .then(argument("args", StringArgumentType.greedyString())
-                        .executes(ctx -> addPos(ctx, StringArgumentType.getString(ctx, "args"))));
+                .then(argument("args", StringArgument.greedyString())
+                        .executes(ctx -> addPos(ctx, StringArgument.getString(ctx, "args"))));
 
         LiteralArgumentBuilder<CommandSourceStack> move = literal("move")
                 .requires(perm.apply("add"))
-                .then(argument("args", StringArgumentType.greedyString())
-                        .executes(ctx -> moveBot(ctx, StringArgumentType.getString(ctx, "args"))));
+                .then(argument("args", StringArgument.greedyString())
+                        .executes(ctx -> moveBot(ctx, StringArgument.getString(ctx, "args"))));
 
         LiteralArgumentBuilder<CommandSourceStack> permCmd = literal("perm")
                 .requires(perm.apply("perm"))
-                .then(argument("command", StringArgumentType.word())
-                        .then(argument("level", StringArgumentType.string())
+                .then(argument("command", StringArgument.word())
+                        .then(argument("level", StringArgument.string())
                                 .executes(ctx -> setPerm(ctx,
-                                        StringArgumentType.getString(ctx, "command"),
-                                        StringArgumentType.getString(ctx, "level")))));
+                                        StringArgument.getString(ctx, "command"),
+                                        StringArgument.getString(ctx, "level")))));
 
         LiteralArgumentBuilder<CommandSourceStack> gui = literal("gui")
                 .requires(perm.apply("gui"))
@@ -206,7 +206,7 @@ public class CarbotCommand {
                     player.openMenu(BotGui.openMain(player));
                     return 1;
                 })
-                .then(argument("alias", StringArgumentType.word())
+                .then(argument("alias", StringArgument.word())
                         .executes(ctx -> {
                             CommandSourceStack src = ctx.getSource();
                             ServerPlayer player = src.getPlayer();
@@ -214,7 +214,7 @@ public class CarbotCommand {
                                 src.sendFailure(trf("command.fabriccarbot.player_only"));
                                 return 0;
                             }
-                            player.openMenu(BotGui.openGroup(player, StringArgumentType.getString(ctx, "alias")));
+                            player.openMenu(BotGui.openGroup(player, StringArgument.getString(ctx, "alias")));
                             return 1;
                         }));
 
@@ -277,7 +277,7 @@ public class CarbotCommand {
     private static int addPos(CommandContext<CommandSourceStack> ctx, String args) {
         CommandSourceStack source = ctx.getSource();
         BotManager manager = FabricCarbot.botManager;
-        String[] p = args.trim().split("\\s+");
+        String[] p = args.trim().split("\\s+\");
         if (p.length < 5) {
             source.sendFailure(trf("command.fabriccarbot.addpos_usage"));
             return 0;
@@ -290,7 +290,7 @@ public class CarbotCommand {
         float yaw = source.getRotation().y, pitch = source.getRotation().x;
         if (p.length > 7) {
             try { yaw = Float.parseFloat(p[6]); pitch = Float.parseFloat(p[7]); }
-            catch (NumberFormatException e) { source.sendFailure(trf("command.fabriccarbot.addpos_usage")); return 0; }
+            catch (NumberFormatException e) { source.sendFailure(trf("command.fabriccarbot.addpos_usage")); }
         }
         manager.addBot(botName, alias, dim, x, y, z, yaw, pitch);
         final String fBotName = botName, fAlias = alias, fDim = dim;
@@ -303,7 +303,7 @@ public class CarbotCommand {
     private static int moveBot(CommandContext<CommandSourceStack> ctx, String args) {
         CommandSourceStack source = ctx.getSource();
         BotManager manager = FabricCarbot.botManager;
-        String[] p = args.trim().split("\\s+");
+        String[] p = args.trim().split("\\s+\");
         if (p.length < 4) {
             source.sendFailure(trf("command.fabriccarbot.move_usage"));
             return 0;
@@ -316,12 +316,12 @@ public class CarbotCommand {
         }
         double x, y, z;
         try { x = Double.parseDouble(p[1]); y = Double.parseDouble(p[2]); z = Double.parseDouble(p[3]); }
-        catch (NumberFormatException e) { source.sendFailure(trf("command.fabriccarbot.move_usage")); return 0; }
+        catch (NumberFormatException e) { source.sendFailure(trf("command.fabriccarbot.move_usage")); }
         String dim = p.length > 4 ? p[4] : record.dimension;
         float yaw = record.yaw, pitch = record.pitch;
         if (p.length > 6) {
             try { yaw = Float.parseFloat(p[5]); pitch = Float.parseFloat(p[6]); }
-            catch (NumberFormatException e) { source.sendFailure(trf("command.fabriccarbot.move_usage")); return 0; }
+            catch (NumberFormatException e) { source.sendFailure(trf("command.fabriccarbot.move_usage")); }
         }
         manager.updateBotPosition(botName, dim, x, y, z, yaw, pitch);
         final String fBotName = botName, fDim = dim;

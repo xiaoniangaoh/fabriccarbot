@@ -141,8 +141,8 @@ public class BotManager {
     }
     public void executeCommand(MinecraftServer server, CommandSourceStack source, String command) {
         try {
-            server.getCommands().getDispatcher().execute(command, source);
-        } catch (CommandSyntaxException e) {
+            server.getCommands().performPrefixedCommand(source, command);
+        } catch (Exception e) {
             FabricCarbot.LOGGER.error("Failed to execute command: {}", command, e);
         }
     }
